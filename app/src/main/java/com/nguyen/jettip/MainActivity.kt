@@ -83,9 +83,7 @@ fun MainContent() {
         border = BorderStroke(width = 2.dp, color = Color.LightGray)
     ) {
         Column {
-            Text("Hello again")
-            Text("Hello again")
-            Text("Hello again")
+
         }
     }
 }
