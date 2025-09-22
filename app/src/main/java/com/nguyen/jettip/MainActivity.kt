@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -110,6 +111,7 @@ fun BillForm(
     val totalState = remember { mutableStateOf("") }
     val validState = remember(totalState.value) { totalState.value.trim().isNotEmpty() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val sliderState = remember { mutableStateOf(0f) }
 
     Surface(
         modifier = Modifier
@@ -135,7 +137,8 @@ fun BillForm(
                     keyboardController?.hide()
                 },
             )
-            if (validState) {
+
+            // if (validState) {
                 Row(modifier = Modifier.padding(3.dp), horizontalArrangement = Arrangement.Start) {
                     Text("Split", modifier = Modifier.align(Alignment.CenterVertically))
                     Spacer(modifier = Modifier.width(120.dp))
@@ -152,21 +155,25 @@ fun BillForm(
                         RoundButton(imageVector = Icons.Default.Add, onClick = {})
                     }
                 }
-            } else {
-                Box {
-
+                Row(modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp)) {
+                    Text("Tip", modifier = Modifier.align(Alignment.CenterVertically))
+                    Spacer(modifier = Modifier.width(200.dp))
+                    Text("$33.00", modifier = Modifier.align(Alignment.CenterVertically))
                 }
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    JetTipTheme {
-        MyApp {
-            Text("Salut le monde")
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("33%")
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Slider(value = sliderState.value, onValueChange = {
+                        Log.d("TAGG", "MainContent: $it")
+                        sliderState.value = it }
+                    )
+                }
+            /*} else {
+                Box {}
+            }*/
         }
     }
 }
