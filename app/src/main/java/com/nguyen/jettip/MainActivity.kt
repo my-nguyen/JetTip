@@ -41,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nguyen.jettip.components.InputField
 import com.nguyen.jettip.ui.theme.JetTipTheme
+import com.nguyen.jettip.util.calculateTip
 import com.nguyen.jettip.widgets.RoundButton
 
 class MainActivity : ComponentActivity() {
@@ -115,6 +116,7 @@ fun BillForm(
     val sliderState = remember { mutableStateOf(0f) }
     val tipPercent = (sliderState.value * 100).toInt()
     val splitState = remember { mutableStateOf(1) }
+    val tipState = remember { mutableStateOf(0.0) }
 
     Column {
         TopHeader()
@@ -156,7 +158,8 @@ fun BillForm(
                         ) {
                             RoundButton(imageVector = Icons.Default.Remove, onClick = {
                                 Log.d("TAGG", "MainContent: Remove")
-                                splitState.value = if (splitState.value > 1) splitState.value - 1 else 1
+                                splitState.value =
+                                    if (splitState.value > 1) splitState.value - 1 else 1
                             })
                             Text(
                                 "${splitState.value}",
@@ -166,14 +169,15 @@ fun BillForm(
                             )
                             RoundButton(imageVector = Icons.Default.Add, onClick = {
                                 Log.d("TAGG", "MainContent: Add")
-                                splitState.value = if (splitState.value < 10) splitState.value + 1 else 10
+                                splitState.value =
+                                    if (splitState.value < 10) splitState.value + 1 else 10
                             })
                         }
                     }
                     Row(modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp)) {
                         Text("Tip", modifier = Modifier.align(Alignment.CenterVertically))
                         Spacer(modifier = Modifier.width(200.dp))
-                        Text("$33.00", modifier = Modifier.align(Alignment.CenterVertically))
+                        Text("$ ${tipState.value}", modifier = Modifier.align(Alignment.CenterVertically))
                     }
                     Column(
                         verticalArrangement = Arrangement.Center,
@@ -184,8 +188,9 @@ fun BillForm(
                         Slider(
                             value = sliderState.value,
                             onValueChange = {
-                                Log.d("TAGG", "MainContent: $it")
                                 sliderState.value = it
+                                tipState.value =
+                                    calculateTip(totalState.value.toDouble(), tipPercent)
                             },
                             modifier = Modifier.padding(horizontal = 16.dp),
                             // steps = 5,
