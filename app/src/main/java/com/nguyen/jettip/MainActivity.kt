@@ -113,6 +113,7 @@ fun BillForm(
     val validState = remember(totalState.value) { totalState.value.trim().isNotEmpty() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val sliderState = remember { mutableStateOf(0f) }
+    val splitState = remember { mutableStateOf(1) }
 
     Column {
         TopHeader()
@@ -152,14 +153,20 @@ fun BillForm(
                             modifier = Modifier.padding(horizontal = 3.dp),
                             horizontalArrangement = Arrangement.End
                         ) {
-                            RoundButton(imageVector = Icons.Default.Remove, onClick = {})
+                            RoundButton(imageVector = Icons.Default.Remove, onClick = {
+                                Log.d("TAGG", "MainContent: Remove")
+                                splitState.value = if (splitState.value > 1) splitState.value - 1 else 1
+                            })
                             Text(
-                                "2",
+                                "${splitState.value}",
                                 modifier = Modifier
                                     .align(Alignment.CenterVertically)
                                     .padding(start = 9.dp, end = 9.dp)
                             )
-                            RoundButton(imageVector = Icons.Default.Add, onClick = {})
+                            RoundButton(imageVector = Icons.Default.Add, onClick = {
+                                Log.d("TAGG", "MainContent: Add")
+                                splitState.value = if (splitState.value < 10) splitState.value + 1 else 10
+                            })
                         }
                     }
                     Row(modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp)) {
