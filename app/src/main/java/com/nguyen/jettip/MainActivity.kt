@@ -144,6 +144,11 @@ fun BillForm(
                         horizontalArrangement = Arrangement.End
                     ) {
                         RoundButton(imageVector = Icons.Default.Remove, onClick = {})
+                        Text("2",
+                            modifier = Modifier
+                                .align(Alignment.CenterVertically)
+                                .padding(start = 9.dp, end = 9.dp)
+                        )
                         RoundButton(imageVector = Icons.Default.Add, onClick = {})
                     }
                 }
