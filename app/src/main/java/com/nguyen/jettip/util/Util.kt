@@ -7,3 +7,8 @@ fun calculateTip(totalBill: Double, tipPercent: Int): Double {
         0.0
     }
 }
+
+fun calculatePerPerson(totalBill: Double, splitBy: Int, tipPercent: Int): Double {
+    val bill = calculateTip(totalBill, tipPercent) + totalBill
+    return bill / splitBy
+}

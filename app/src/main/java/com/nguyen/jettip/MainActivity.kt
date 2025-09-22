@@ -41,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nguyen.jettip.components.InputField
 import com.nguyen.jettip.ui.theme.JetTipTheme
+import com.nguyen.jettip.util.calculatePerPerson
 import com.nguyen.jettip.util.calculateTip
 import com.nguyen.jettip.widgets.RoundButton
 
@@ -72,7 +73,7 @@ fun MyApp(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun TopHeader(total: Double = 123.0) {
+fun TopHeader(perPerson: Double = 123.0) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -86,7 +87,7 @@ fun TopHeader(total: Double = 123.0) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            val format = "%.2f".format(total)
+            val format = "%.2f".format(perPerson)
             Text(text = "Total Per Person", style = MaterialTheme.typography.headlineMedium)
             Text(
                 text = "$$format",
@@ -117,9 +118,10 @@ fun BillForm(
     val tipPercent = (sliderState.value * 100).toInt()
     val splitState = remember { mutableStateOf(1) }
     val tipState = remember { mutableStateOf(0.0) }
+    val perPersonState = remember { mutableStateOf(0.0) }
 
     Column {
-        TopHeader()
+        TopHeader(perPersonState.value)
         Surface(
             modifier = Modifier
                 .padding(2.dp)
@@ -157,9 +159,11 @@ fun BillForm(
                             horizontalArrangement = Arrangement.End
                         ) {
                             RoundButton(imageVector = Icons.Default.Remove, onClick = {
-                                Log.d("TAGG", "MainContent: Remove")
                                 splitState.value =
                                     if (splitState.value > 1) splitState.value - 1 else 1
+                                perPersonState.value = calculatePerPerson(
+                                    totalState.value.toDouble(), splitState.value, tipPercent
+                                )
                             })
                             Text(
                                 "${splitState.value}",
@@ -171,13 +175,19 @@ fun BillForm(
                                 Log.d("TAGG", "MainContent: Add")
                                 splitState.value =
                                     if (splitState.value < 10) splitState.value + 1 else 10
+                                perPersonState.value = calculatePerPerson(
+                                    totalState.value.toDouble(), splitState.value, tipPercent
+                                )
                             })
                         }
                     }
                     Row(modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp)) {
                         Text("Tip", modifier = Modifier.align(Alignment.CenterVertically))
                         Spacer(modifier = Modifier.width(200.dp))
-                        Text("$ ${tipState.value}", modifier = Modifier.align(Alignment.CenterVertically))
+                        Text(
+                            "$ ${tipState.value}",
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        )
                     }
                     Column(
                         verticalArrangement = Arrangement.Center,
@@ -191,6 +201,9 @@ fun BillForm(
                                 sliderState.value = it
                                 tipState.value =
                                     calculateTip(totalState.value.toDouble(), tipPercent)
+                                perPersonState.value = calculatePerPerson(
+                                    totalState.value.toDouble(), splitState.value, tipPercent
+                                )
                             },
                             modifier = Modifier.padding(horizontal = 16.dp),
                             // steps = 5,
