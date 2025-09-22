@@ -75,6 +75,7 @@ fun TopHeader(total: Double = 123.0) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(17.dp)
             .height(150.dp)
             .clip(shape = CircleShape.copy(all = CornerSize(12.dp))),
         color = Color(0xFFE9D7F7)
@@ -113,67 +114,80 @@ fun BillForm(
     val keyboardController = LocalSoftwareKeyboardController.current
     val sliderState = remember { mutableStateOf(0f) }
 
-    Surface(
-        modifier = Modifier
-            .padding(2.dp)
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(corner = CornerSize(8.dp)),
-        border = BorderStroke(width = 2.dp, color = Color.LightGray)
-    ) {
-        Column(
-            modifier = Modifier.padding(6.dp),
-            verticalArrangement = Arrangement.Top,
-            horizontalAlignment = Alignment.Start
+    Column {
+        TopHeader()
+        Surface(
+            modifier = Modifier
+                .padding(2.dp)
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(corner = CornerSize(8.dp)),
+            border = BorderStroke(width = 2.dp, color = Color.LightGray)
         ) {
-            InputField(
-                valueState = totalState,
-                labelId = "Enter Bill",
-                enabled = true,
-                isSingleLine = true,
-                onAction = KeyboardActions {
-                    if (!validState) return@KeyboardActions
-                    onValChange(totalState.value.trim())
+            Column(
+                modifier = Modifier.padding(6.dp),
+                verticalArrangement = Arrangement.Top,
+                horizontalAlignment = Alignment.Start
+            ) {
+                InputField(
+                    valueState = totalState,
+                    labelId = "Enter Bill",
+                    enabled = true,
+                    isSingleLine = true,
+                    onAction = KeyboardActions {
+                        if (!validState) return@KeyboardActions
+                        onValChange(totalState.value.trim())
 
-                    keyboardController?.hide()
-                },
-            )
+                        keyboardController?.hide()
+                    },
+                )
 
-            // if (validState) {
-                Row(modifier = Modifier.padding(3.dp), horizontalArrangement = Arrangement.Start) {
-                    Text("Split", modifier = Modifier.align(Alignment.CenterVertically))
-                    Spacer(modifier = Modifier.width(120.dp))
+                if (validState) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 3.dp),
-                        horizontalArrangement = Arrangement.End
+                        modifier = Modifier.padding(3.dp),
+                        horizontalArrangement = Arrangement.Start
                     ) {
-                        RoundButton(imageVector = Icons.Default.Remove, onClick = {})
-                        Text("2",
-                            modifier = Modifier
-                                .align(Alignment.CenterVertically)
-                                .padding(start = 9.dp, end = 9.dp)
-                        )
-                        RoundButton(imageVector = Icons.Default.Add, onClick = {})
+                        Text("Split", modifier = Modifier.align(Alignment.CenterVertically))
+                        Spacer(modifier = Modifier.width(120.dp))
+                        Row(
+                            modifier = Modifier.padding(horizontal = 3.dp),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            RoundButton(imageVector = Icons.Default.Remove, onClick = {})
+                            Text(
+                                "2",
+                                modifier = Modifier
+                                    .align(Alignment.CenterVertically)
+                                    .padding(start = 9.dp, end = 9.dp)
+                            )
+                            RoundButton(imageVector = Icons.Default.Add, onClick = {})
+                        }
                     }
+                    Row(modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp)) {
+                        Text("Tip", modifier = Modifier.align(Alignment.CenterVertically))
+                        Spacer(modifier = Modifier.width(200.dp))
+                        Text("$33.00", modifier = Modifier.align(Alignment.CenterVertically))
+                    }
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("33%")
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Slider(
+                            value = sliderState.value,
+                            onValueChange = {
+                                Log.d("TAGG", "MainContent: $it")
+                                sliderState.value = it
+                            },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            steps = 5,
+                            onValueChangeFinished = {}
+                        )
+                    }
+                } else {
+                    Box {}
                 }
-                Row(modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp)) {
-                    Text("Tip", modifier = Modifier.align(Alignment.CenterVertically))
-                    Spacer(modifier = Modifier.width(200.dp))
-                    Text("$33.00", modifier = Modifier.align(Alignment.CenterVertically))
-                }
-                Column(
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("33%")
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Slider(value = sliderState.value, onValueChange = {
-                        Log.d("TAGG", "MainContent: $it")
-                        sliderState.value = it }
-                    )
-                }
-            /*} else {
-                Box {}
-            }*/
+            }
         }
     }
 }
