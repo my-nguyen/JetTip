@@ -1,6 +1,7 @@
 package com.nguyen.jettip
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -88,6 +89,16 @@ fun TopHeader(total: Double = 123.0) {
 @Preview
 @Composable
 fun MainContent() {
+    BillForm { amount ->
+        Log.d("TAGG", "MainContent: $amount")
+    }
+}
+
+@Composable
+fun BillForm(
+    modifier: Modifier = Modifier,
+    onValChange: (String) -> Unit = {}
+) {
     val totalState = remember { mutableStateOf("") }
     val validState = remember(totalState.value) { totalState.value.trim().isNotEmpty() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -107,6 +118,7 @@ fun MainContent() {
                 isSingleLine = true,
                 onAction = KeyboardActions {
                     if (!validState) return@KeyboardActions
+                    onValChange(totalState.value.trim())
 
                     keyboardController?.hide()
                 },
