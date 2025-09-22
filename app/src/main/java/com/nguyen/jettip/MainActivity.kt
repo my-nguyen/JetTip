@@ -113,6 +113,7 @@ fun BillForm(
     val validState = remember(totalState.value) { totalState.value.trim().isNotEmpty() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val sliderState = remember { mutableStateOf(0f) }
+    val tipPercent = (sliderState.value * 100).toInt()
     val splitState = remember { mutableStateOf(1) }
 
     Column {
@@ -178,7 +179,7 @@ fun BillForm(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("33%")
+                        Text("$tipPercent %")
                         Spacer(modifier = Modifier.height(14.dp))
                         Slider(
                             value = sliderState.value,
@@ -187,7 +188,7 @@ fun BillForm(
                                 sliderState.value = it
                             },
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            steps = 5,
+                            // steps = 5,
                             onValueChangeFinished = {}
                         )
                     }
