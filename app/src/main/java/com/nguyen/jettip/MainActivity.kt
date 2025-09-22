@@ -29,6 +29,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -101,14 +102,24 @@ fun TopHeader(perPerson: Double = 123.0) {
 @Preview
 @Composable
 fun MainContent() {
-    BillForm { amount ->
-        Log.d("TAGG", "MainContent: $amount")
-    }
+    val splitByState = remember { mutableStateOf(1) }
+    val tipAmountState = remember { mutableStateOf(0.0) }
+    val totalPerPersonState = remember { mutableStateOf(0.0) }
+
+    BillForm(
+        splitByState = splitByState,
+        tipAmountState = tipAmountState,
+        totalPerPersonState = totalPerPersonState
+    ) {}
 }
 
 @Composable
 fun BillForm(
     modifier: Modifier = Modifier,
+    range: IntRange = 1..10,
+    splitByState: MutableState<Int>,
+    tipAmountState: MutableState<Double>,
+    totalPerPersonState: MutableState<Double>,
     onValChange: (String) -> Unit = {}
 ) {
     val totalState = remember { mutableStateOf("") }
@@ -116,21 +127,18 @@ fun BillForm(
     val keyboardController = LocalSoftwareKeyboardController.current
     val sliderState = remember { mutableStateOf(0f) }
     val tipPercent = (sliderState.value * 100).toInt()
-    val splitState = remember { mutableStateOf(1) }
-    val tipState = remember { mutableStateOf(0.0) }
-    val perPersonState = remember { mutableStateOf(0.0) }
 
     Column {
-        TopHeader(perPersonState.value)
+        TopHeader(totalPerPersonState.value)
         Surface(
-            modifier = Modifier
+            modifier = modifier
                 .padding(2.dp)
                 .fillMaxWidth(),
             shape = RoundedCornerShape(corner = CornerSize(8.dp)),
             border = BorderStroke(width = 2.dp, color = Color.LightGray)
         ) {
             Column(
-                modifier = Modifier.padding(6.dp),
+                modifier = modifier.padding(6.dp),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.Start
             ) {
@@ -149,44 +157,44 @@ fun BillForm(
 
                 if (validState) {
                     Row(
-                        modifier = Modifier.padding(3.dp),
+                        modifier = modifier.padding(3.dp),
                         horizontalArrangement = Arrangement.Start
                     ) {
-                        Text("Split", modifier = Modifier.align(Alignment.CenterVertically))
-                        Spacer(modifier = Modifier.width(120.dp))
+                        Text("Split", modifier = modifier.align(Alignment.CenterVertically))
+                        Spacer(modifier = modifier.width(120.dp))
                         Row(
-                            modifier = Modifier.padding(horizontal = 3.dp),
+                            modifier = modifier.padding(horizontal = 3.dp),
                             horizontalArrangement = Arrangement.End
                         ) {
                             RoundButton(imageVector = Icons.Default.Remove, onClick = {
-                                splitState.value =
-                                    if (splitState.value > 1) splitState.value - 1 else 1
-                                perPersonState.value = calculatePerPerson(
-                                    totalState.value.toDouble(), splitState.value, tipPercent
+                                splitByState.value =
+                                    if (splitByState.value > range.first) splitByState.value - 1 else range.first
+                                totalPerPersonState.value = calculatePerPerson(
+                                    totalState.value.toDouble(), splitByState.value, tipPercent
                                 )
                             })
                             Text(
-                                "${splitState.value}",
-                                modifier = Modifier
+                                "${splitByState.value}",
+                                modifier = modifier
                                     .align(Alignment.CenterVertically)
                                     .padding(start = 9.dp, end = 9.dp)
                             )
                             RoundButton(imageVector = Icons.Default.Add, onClick = {
                                 Log.d("TAGG", "MainContent: Add")
-                                splitState.value =
-                                    if (splitState.value < 10) splitState.value + 1 else 10
-                                perPersonState.value = calculatePerPerson(
-                                    totalState.value.toDouble(), splitState.value, tipPercent
+                                splitByState.value =
+                                    if (splitByState.value < range.last) splitByState.value + 1 else range.last
+                                totalPerPersonState.value = calculatePerPerson(
+                                    totalState.value.toDouble(), splitByState.value, tipPercent
                                 )
                             })
                         }
                     }
-                    Row(modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp)) {
-                        Text("Tip", modifier = Modifier.align(Alignment.CenterVertically))
-                        Spacer(modifier = Modifier.width(200.dp))
+                    Row(modifier = modifier.padding(horizontal = 3.dp, vertical = 12.dp)) {
+                        Text("Tip", modifier = modifier.align(Alignment.CenterVertically))
+                        Spacer(modifier = modifier.width(200.dp))
                         Text(
-                            "$ ${tipState.value}",
-                            modifier = Modifier.align(Alignment.CenterVertically)
+                            "$ ${tipAmountState.value}",
+                            modifier = modifier.align(Alignment.CenterVertically)
                         )
                     }
                     Column(
@@ -194,18 +202,18 @@ fun BillForm(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text("$tipPercent %")
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = modifier.height(14.dp))
                         Slider(
                             value = sliderState.value,
                             onValueChange = {
                                 sliderState.value = it
-                                tipState.value =
+                                tipAmountState.value =
                                     calculateTip(totalState.value.toDouble(), tipPercent)
-                                perPersonState.value = calculatePerPerson(
-                                    totalState.value.toDouble(), splitState.value, tipPercent
+                                totalPerPersonState.value = calculatePerPerson(
+                                    totalState.value.toDouble(), splitByState.value, tipPercent
                                 )
                             },
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            modifier = modifier.padding(horizontal = 16.dp),
                             // steps = 5,
                             onValueChangeFinished = {}
                         )
